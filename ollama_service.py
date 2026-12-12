@@ -6,7 +6,7 @@ load_dotenv()
 
 AI_PROVIDER = os.getenv("AI_PROVIDER", "local").lower()
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 
 
 class OllamaService:
@@ -107,6 +107,8 @@ class OllamaService:
                 },
                 timeout=self.timeout_seconds,
             )
+            if not response.ok:
+                raise RuntimeError(f"Groq API error ({response.status_code}): {response.text}")
             response.raise_for_status()
             data = response.json()
             content = data["choices"][0]["message"]["content"]
