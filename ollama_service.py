@@ -4,10 +4,14 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+AI_PROVIDER = os.getenv("AI_PROVIDER", "local").lower()
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip()
+GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+
 
 class OllamaService:
     def __init__(self):
-        self.provider = os.getenv("AI_PROVIDER", "local").lower()
+        self.provider = AI_PROVIDER
 
         # Local Ollama config
         self.model = os.getenv("LOCAL_LLM_MODEL", "llama3:latest")
@@ -17,9 +21,9 @@ class OllamaService:
         self.tags_endpoint = f"{self.base_url}/api/tags"
 
         # Cloud (Groq) config
-        self.groq_api_key = os.getenv("GROQ_API_KEY", "").strip()
-        self.groq_model = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
-        self.groq_endpoint = "https://groq.com"
+        self.groq_api_key = GROQ_API_KEY
+        self.groq_model = GROQ_MODEL
+        self.groq_endpoint = "https://api.groq.com/openai/v1/chat/completions"
 
     def health(self) -> dict:
         if self.provider == "groq":
@@ -105,7 +109,10 @@ class OllamaService:
             )
             response.raise_for_status()
             data = response.json()
-            return data["choices"][0]["message"]["content"]
+            content = data["choices"][0]["message"]["content"]
+            if not isinstance(content, str) or not content.strip():
+                raise RuntimeError("Groq API returned an empty response.")
+            return content
         except requests.exceptions.RequestException as exc:
             raise RuntimeError(f"Groq API request failed: {str(exc)}") from exc
         except (KeyError, IndexError, ValueError) as exc:
