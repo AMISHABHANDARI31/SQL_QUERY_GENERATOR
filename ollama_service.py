@@ -8,7 +8,7 @@ load_dotenv()
 class OllamaService:
     def __init__(self):
         self.provider = os.getenv("AI_PROVIDER", "local").lower()
-        
+
         # Local Ollama config
         self.model = os.getenv("LOCAL_LLM_MODEL", "llama3:latest")
         self.endpoint = os.getenv("LOCAL_LLM_ENDPOINT", "http://127.0.0.1:11434/api/generate")
@@ -17,7 +17,7 @@ class OllamaService:
         self.tags_endpoint = f"{self.base_url}/api/tags"
 
         # Cloud (Groq) config
-        self.groq_api_key = os.getenv("GROQ_API_KEY", "")
+        self.groq_api_key = os.getenv("GROQ_API_KEY", "").strip()
         self.groq_model = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
         self.groq_endpoint = "https://groq.com"
 
@@ -87,7 +87,7 @@ class OllamaService:
 
     def _generate_groq(self, prompt: str) -> str:
         if not self.groq_api_key:
-            raise RuntimeError("GROQ_API_KEY is not set. Add it to your Render environment variables.")
+            raise RuntimeError("GROQ_API_KEY is not set in Render environment variables.")
 
         try:
             response = requests.post(
